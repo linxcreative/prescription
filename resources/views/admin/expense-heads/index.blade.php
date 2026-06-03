@@ -1,0 +1,84 @@
+@extends('admin.layouts.app')
+
+@section('title', 'Expense Heads')
+
+@section('content')
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="page-title mb-0">Expense Heads</h5>
+        <a href="{{ route('admin.expense-heads.create') }}" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Add New
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover" id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>SL#</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($expenseHeads as $key => $expenseHead)
+                            <tr>
+                                <td>{{ $key + 1 }}</td>
+                                <td>{{ $expenseHead->name }}</td>
+                                <td>
+                                    @if ($expenseHead->status)
+                                        <span class="badge bg-success">Active</span>
+                                    @else
+                                        <span class="badge bg-danger">Inactive</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="{{ route('admin.expense-heads.edit', $expenseHead->id) }}" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete({{ $expenseHead->id }})">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                    <form id="delete-form-{{ $expenseHead->id }}" action="{{ route('admin.expense-heads.destroy', $expenseHead->id) }}" method="POST" style="display: none;">
+                                        @csrf
+                                        @method('DELETE')
+                                    </form>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No expense heads found</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+@endsection
+
+@push('styles')
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+@endpush
+
+@push('scripts')
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#dataTable').DataTable({
+                pageLength: 10,
+                language: { emptyTable: 'No data available' },
+                order: [[0, 'asc']]
+            });
+        });
+
+        function confirmDelete(id) {
+            if (confirm('Are you sure you want to delete this expense head?')) {
+                document.getElementById('delete-form-' + id).submit();
+            }
+        }
+    </script>
+@endpush
